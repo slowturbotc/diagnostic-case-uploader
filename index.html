@@ -1,19 +1,12 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
 
-  <meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  />
+  <title>WORK-DREW Case Uploader</title>
 
-  <title>Diagnostic Case File Uploader</title>
-
-  <script
-    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -73,14 +66,57 @@
 
     button {
       cursor: pointer;
-      background: #2563eb;
       border: 0;
       font-weight: 700;
       margin-top: 12px;
     }
 
-    button.secondary {
+    .primary {
+      background: #2563eb;
+    }
+
+    .secondary {
       background: #374151;
+    }
+
+    .danger {
+      background: #991b1b;
+    }
+
+    .success {
+      color: #86efac;
+    }
+
+    .warning {
+      color: #fde047;
+    }
+
+    .error {
+      color: #fca5a5;
+    }
+
+    .small {
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .topbar button {
+      width: auto;
+      margin: 0;
+      padding: 9px 14px;
     }
 
     .drop {
@@ -97,12 +133,6 @@
     .drop.dragover {
       border-color: #60a5fa;
       background: #172554;
-    }
-
-    .small {
-      color: #cbd5e1;
-      font-size: 13px;
-      line-height: 1.45;
     }
 
     .status {
@@ -156,24 +186,13 @@
       background: #059669;
     }
 
-    .match {
-      color: #86efac;
-      font-weight: 700;
+    #loginCard {
+      max-width: 520px;
+      margin: 50px auto 0;
     }
 
-    .partial {
-      color: #fde047;
-      font-weight: 700;
-    }
-
-    .mismatch {
-      color: #fca5a5;
-      font-weight: 700;
-    }
-
-    .unknown {
-      color: #fdba74;
-      font-weight: 700;
+    #loginStatus {
+      margin-top: 12px;
     }
   </style>
 </head>
@@ -182,122 +201,211 @@
 
 <div class="wrap">
 
-  <div class="card">
+  <!-- =========================================================
+       LOGIN
+       ========================================================= -->
 
-    <h1>Diagnostic Case File Uploader</h1>
+  <div id="loginCard" class="card">
+
+    <h1>WORK-DREW Case Uploader</h1>
 
     <p class="small">
-      Attach photos, videos, GTS data, GTSE files,
-      PDFs, repair orders, and other diagnostic evidence.
-      GTSE files are automatically parsed and checked
-      against the saved case vehicle.
+      Sign in to access diagnostic case attachments.
     </p>
 
-    <label for="caseNumber">
-      Case number
-    </label>
+    <form id="loginForm">
 
-    <input
-      id="caseNumber"
-      type="number"
-      min="1"
-      placeholder="Example: 24"
-    />
-
-    <label for="sourceType">
-      Default source type
-    </label>
-
-    <select id="sourceType">
-      <option value="TECHNICIAN_EVIDENCE">
-        Technician Evidence
-      </option>
-
-      <option value="GTS_DATA">
-        GTS Data
-      </option>
-
-      <option value="GTSE_FILE">
-        GTSE File
-      </option>
-
-      <option value="TOYOTA_REFERENCE">
-        Toyota Reference
-      </option>
-
-      <option value="REPAIR_ORDER">
-        Repair Order
-      </option>
-
-      <option value="OTHER">
-        Other
-      </option>
-    </select>
-
-    <label for="description">
-      Description applied to uploaded files
-    </label>
-
-    <textarea
-      id="description"
-      placeholder="Example: GTS data captured during communication fault diagnosis"
-    ></textarea>
-
-    <div
-      id="dropZone"
-      class="drop"
-    >
-      <strong>Drop files here</strong>
-      <br />
-
-      <span class="small">
-        or click to choose files
-      </span>
+      <label for="email">
+        Email
+      </label>
 
       <input
-        id="fileInput"
-        type="file"
-        multiple
-        hidden
+        id="email"
+        type="email"
+        autocomplete="username"
+        required
       />
-    </div>
 
-    <button
-      id="refreshBtn"
-      class="secondary"
-    >
-      Refresh attachments for this case
-    </button>
+      <label for="password">
+        Password
+      </label>
 
-  </div>
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      />
 
+      <button
+        type="submit"
+        class="primary"
+      >
+        Sign In
+      </button>
 
-  <div class="card">
-
-    <h2>Upload status</h2>
+    </form>
 
     <div
-      id="status"
-      class="status"
-    >
-      Ready.
-    </div>
-
-    <div class="progress">
-      <div id="progressBar"></div>
-    </div>
+      id="loginStatus"
+      class="small"
+    ></div>
 
   </div>
 
 
-  <div class="card">
+  <!-- =========================================================
+       AUTHENTICATED APPLICATION
+       ========================================================= -->
 
-    <h2>Case attachments</h2>
+  <div id="app" class="hidden">
 
-    <div id="attachments">
-      <span class="small">
-        Enter a case number and click Refresh.
-      </span>
+    <div class="topbar">
+
+      <div>
+        <strong>
+          WORK-DREW Diagnostic Evidence
+        </strong>
+
+        <div
+          id="signedInUser"
+          class="small"
+        ></div>
+      </div>
+
+      <button
+        id="signOutBtn"
+        class="danger"
+      >
+        Sign Out
+      </button>
+
+    </div>
+
+
+    <div class="card">
+
+      <h1>Diagnostic Case File Uploader</h1>
+
+      <p class="small">
+        Upload photos, videos, GTS data, GTSE files,
+        PDFs, repair orders, and other diagnostic evidence.
+        GTSE files are automatically parsed and checked
+        against the saved case vehicle.
+      </p>
+
+      <label for="caseNumber">
+        Case number
+      </label>
+
+      <input
+        id="caseNumber"
+        type="number"
+        min="1"
+        placeholder="Example: 25"
+      />
+
+      <label for="sourceType">
+        Default source type
+      </label>
+
+      <select id="sourceType">
+
+        <option value="TECHNICIAN_EVIDENCE">
+          Technician Evidence
+        </option>
+
+        <option value="GTS_DATA">
+          GTS Data
+        </option>
+
+        <option value="GTSE_FILE">
+          GTSE File
+        </option>
+
+        <option value="TOYOTA_REFERENCE">
+          Toyota Reference
+        </option>
+
+        <option value="REPAIR_ORDER">
+          Repair Order
+        </option>
+
+        <option value="OTHER">
+          Other
+        </option>
+
+      </select>
+
+      <label for="description">
+        Description applied to uploaded files
+      </label>
+
+      <textarea
+        id="description"
+        placeholder="Example: GTS Health Check captured during diagnosis"
+      ></textarea>
+
+      <div
+        id="dropZone"
+        class="drop"
+      >
+        <strong>
+          Drop files here
+        </strong>
+
+        <br />
+
+        <span class="small">
+          or click to choose files
+        </span>
+
+        <input
+          id="fileInput"
+          type="file"
+          multiple
+          hidden
+        />
+      </div>
+
+      <button
+        id="refreshBtn"
+        class="secondary"
+      >
+        Refresh Attachments
+      </button>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>Upload Status</h2>
+
+      <div
+        id="status"
+        class="status"
+      >
+        Ready.
+      </div>
+
+      <div class="progress">
+        <div id="progressBar"></div>
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>Case Attachments</h2>
+
+      <div id="attachments">
+        <span class="small">
+          Enter a case number and click Refresh.
+        </span>
+      </div>
+
     </div>
 
   </div>
@@ -307,14 +415,20 @@
 
 <script>
 
-//
-// ============================================================
-// CONFIGURATION
-// ============================================================
-//
+/* ============================================================
+   CONFIGURATION
+   ============================================================ */
 
 const SUPABASE_URL =
   "https://jigieuniraenxfkqnryu.supabase.co";
+
+/*
+  IMPORTANT:
+  Paste the SAME EXISTING sb_publishable_... key
+  from your current index.html below.
+  DO NOT put WORK_DREW_API_KEY here.
+  DO NOT put a service-role or sb_secret_ key here.
+*/
 
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_H5i26HDreI_pGgf6xcu7Ow_w36wH211";
@@ -328,18 +442,52 @@ const ATTACHMENT_API =
 const GTSE_PARSE_API =
   `${SUPABASE_URL}/functions/v1/parse-gtse`;
 
+
+/* ============================================================
+   SUPABASE CLIENT
+   ============================================================ */
+
 const sb =
   supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
   );
 
 
-//
-// ============================================================
-// PAGE ELEMENTS
-// ============================================================
-//
+/* ============================================================
+   ELEMENTS
+   ============================================================ */
+
+const loginCard =
+  document.getElementById("loginCard");
+
+const loginForm =
+  document.getElementById("loginForm");
+
+const email =
+  document.getElementById("email");
+
+const password =
+  document.getElementById("password");
+
+const loginStatus =
+  document.getElementById("loginStatus");
+
+const app =
+  document.getElementById("app");
+
+const signedInUser =
+  document.getElementById("signedInUser");
+
+const signOutBtn =
+  document.getElementById("signOutBtn");
 
 const caseNumber =
   document.getElementById("caseNumber");
@@ -369,13 +517,9 @@ const refreshBtn =
   document.getElementById("refreshBtn");
 
 
-//
-// ============================================================
-// AUTO-LOAD CASE NUMBER FROM URL
-// Example:
-// ?case=24
-// ============================================================
-//
+/* ============================================================
+   CASE NUMBER FROM URL
+   ============================================================ */
 
 const params =
   new URLSearchParams(
@@ -388,31 +532,262 @@ if (params.get("case")) {
 }
 
 
-//
-// ============================================================
-// BASIC UI HELPERS
-// ============================================================
-//
+/* ============================================================
+   AUTH HELPERS
+   ============================================================ */
 
-function setStatus(text) {
+async function getAccessToken() {
+
+  const {
+    data,
+    error
+  } =
+    await sb.auth.getSession();
+
+  if (error) {
+    throw error;
+  }
+
+  const token =
+    data.session?.access_token;
+
+  if (!token) {
+    throw new Error(
+      "Your login session has expired. Please sign in again."
+    );
+  }
+
+  return token;
+}
+
+
+async function authenticatedFetch(
+  url,
+  options = {}
+) {
+
+  const token =
+    await getAccessToken();
+
+  const headers =
+    new Headers(
+      options.headers || {}
+    );
+
+  headers.set(
+    "Authorization",
+    `Bearer ${token}`
+  );
+
+  return fetch(
+    url,
+    {
+      ...options,
+      headers
+    }
+  );
+}
+
+
+/* ============================================================
+   SHOW LOGIN / APP
+   ============================================================ */
+
+function showLogin() {
+
+  loginCard.classList.remove(
+    "hidden"
+  );
+
+  app.classList.add(
+    "hidden"
+  );
+
+  signedInUser.textContent =
+    "";
+}
+
+
+async function showApp(
+  session
+) {
+
+  loginCard.classList.add(
+    "hidden"
+  );
+
+  app.classList.remove(
+    "hidden"
+  );
+
+  signedInUser.textContent =
+    session?.user?.email
+      ? `Signed in as ${session.user.email}`
+      : "Signed in";
+
+  if (caseNumber.value) {
+    await loadAttachments();
+  }
+}
+
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+
+loginForm.addEventListener(
+  "submit",
+  async (event) => {
+
+    event.preventDefault();
+
+    loginStatus.textContent =
+      "Signing in...";
+
+    loginStatus.className =
+      "small";
+
+    const {
+      data,
+      error
+    } =
+      await sb.auth.signInWithPassword({
+        email:
+          email.value.trim(),
+
+        password:
+          password.value
+      });
+
+    if (error) {
+
+      loginStatus.textContent =
+        `SIGN IN FAILED: ${error.message}`;
+
+      loginStatus.className =
+        "small error";
+
+      return;
+    }
+
+    password.value =
+      "";
+
+    loginStatus.textContent =
+      "";
+
+    await showApp(
+      data.session
+    );
+  }
+);
+
+
+/* ============================================================
+   SIGN OUT
+   ============================================================ */
+
+signOutBtn.addEventListener(
+  "click",
+  async () => {
+
+    await sb.auth.signOut();
+
+    showLogin();
+  }
+);
+
+
+/* ============================================================
+   INITIAL SESSION
+   ============================================================ */
+
+async function initializeAuth() {
+
+  const {
+    data,
+    error
+  } =
+    await sb.auth.getSession();
+
+  if (error) {
+
+    console.error(
+      error
+    );
+
+    showLogin();
+
+    return;
+  }
+
+  if (data.session) {
+
+    await showApp(
+      data.session
+    );
+
+  } else {
+
+    showLogin();
+  }
+}
+
+sb.auth.onAuthStateChange(
+  (event, session) => {
+
+    if (
+      event === "SIGNED_OUT"
+    ) {
+
+      showLogin();
+
+      return;
+    }
+
+    if (
+      session &&
+      (
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED"
+      )
+    ) {
+
+      showApp(
+        session
+      );
+    }
+  }
+);
+
+
+/* ============================================================
+   UI HELPERS
+   ============================================================ */
+
+function setStatus(
+  text
+) {
   statusBox.textContent =
     text;
 }
 
 
-function setProgress(percent) {
+function setProgress(
+  percent
+) {
   progressBar.style.width =
     `${percent}%`;
 }
 
 
-//
-// ============================================================
-// FILE CLASSIFICATION
-// ============================================================
-//
+/* ============================================================
+   FILE CLASSIFICATION
+   ============================================================ */
 
-function classifyFile(file) {
+function classifyFile(
+  file
+) {
 
   const name =
     file.name.toLowerCase();
@@ -420,6 +795,7 @@ function classifyFile(file) {
   if (
     name.endsWith(".gtse")
   ) {
+
     return {
       source_type:
         "GTSE_FILE",
@@ -429,12 +805,12 @@ function classifyFile(file) {
     };
   }
 
-
   if (
     /\.(jpg|jpeg|png|heic|webp)$/i.test(
       name
     )
   ) {
+
     return {
       source_type:
         sourceType.value,
@@ -444,12 +820,12 @@ function classifyFile(file) {
     };
   }
 
-
   if (
     /\.(mp4|mov|avi|m4v)$/i.test(
       name
     )
   ) {
+
     return {
       source_type:
         sourceType.value,
@@ -459,10 +835,10 @@ function classifyFile(file) {
     };
   }
 
-
   if (
     name.endsWith(".pdf")
   ) {
+
     return {
       source_type:
         sourceType.value,
@@ -472,12 +848,12 @@ function classifyFile(file) {
     };
   }
 
-
   if (
     /\.(csv|txt)$/i.test(
       name
     )
   ) {
+
     return {
       source_type:
         sourceType.value,
@@ -486,7 +862,6 @@ function classifyFile(file) {
         "DATA FILE"
     };
   }
-
 
   return {
     source_type:
@@ -498,11 +873,9 @@ function classifyFile(file) {
 }
 
 
-//
-// ============================================================
-// REQUEST SIGNED UPLOAD SLOT
-// ============================================================
-//
+/* ============================================================
+   REQUEST ATTACHMENT / SIGNED UPLOAD SLOT
+   ============================================================ */
 
 async function requestUploadSlot(
   caseNo,
@@ -513,7 +886,7 @@ async function requestUploadSlot(
     classifyFile(file);
 
   const response =
-    await fetch(
+    await authenticatedFetch(
       `${ATTACHMENT_API}/${caseNo}`,
       {
         method:
@@ -546,35 +919,31 @@ async function requestUploadSlot(
       }
     );
 
-
   const data =
     await response.json();
 
-
   if (!response.ok) {
+
     throw new Error(
       data.error ||
       `Upload slot request failed (${response.status})`
     );
   }
 
-
   return data;
 }
 
 
-//
-// ============================================================
-// AUTOMATIC GTSE PARSER
-// ============================================================
-//
+/* ============================================================
+   PARSE GTSE
+   ============================================================ */
 
 async function parseGtse(
   attachmentId
 ) {
 
   const response =
-    await fetch(
+    await authenticatedFetch(
       GTSE_PARSE_API,
       {
         method:
@@ -593,38 +962,29 @@ async function parseGtse(
       }
     );
 
-
   const data =
     await response.json();
 
-
   if (!response.ok) {
+
     throw new Error(
       data.error ||
       `GTSE parsing failed (${response.status})`
     );
   }
 
-
   return data;
 }
 
 
-//
-// ============================================================
-// UPLOAD ONE FILE
-// ============================================================
-//
+/* ============================================================
+   UPLOAD ONE FILE
+   ============================================================ */
 
 async function uploadOne(
   caseNo,
   file
 ) {
-
-  //
-  // Create attachment record
-  // and signed upload credentials
-  //
 
   const slot =
     await requestUploadSlot(
@@ -632,12 +992,14 @@ async function uploadOne(
       file
     );
 
+  /*
+    Upload uses the signed upload path/token generated
+    by the protected backend.
+  */
 
-  //
-  // Upload original file
-  //
-
-  const { error } =
+  const {
+    error
+  } =
     await sb.storage
       .from(BUCKET)
       .uploadToSignedUrl(
@@ -654,15 +1016,9 @@ async function uploadOne(
         }
       );
 
-
   if (error) {
     throw error;
   }
-
-
-  //
-  // Automatically parse GTSE files
-  //
 
   if (
     file.name
@@ -675,7 +1031,6 @@ async function uploadOne(
         slot.attachment_id
       );
 
-
     return {
       ...slot,
 
@@ -684,16 +1039,13 @@ async function uploadOne(
     };
   }
 
-
   return slot;
 }
 
 
-//
-// ============================================================
-// GTSE RESULT TEXT
-// ============================================================
-//
+/* ============================================================
+   GTSE RESULT
+   ============================================================ */
 
 function getGtseResultLines(
   gtse
@@ -701,15 +1053,9 @@ function getGtseResultLines(
 
   const lines = [];
 
-
   lines.push(
     `  GTSE PARSE STATUS: ${gtse.parse_status}`
   );
-
-
-  //
-  // MATCH
-  //
 
   if (
     gtse.vehicle_match_status ===
@@ -743,14 +1089,8 @@ function getGtseResultLines(
     lines.push(
       "  ✓ GTSE ACCEPTED AS CASE EVIDENCE"
     );
-  }
 
-
-  //
-  // PARTIAL MATCH
-  //
-
-  else if (
+  } else if (
     gtse.vehicle_match_status ===
     "PARTIAL_MATCH"
   ) {
@@ -764,16 +1104,10 @@ function getGtseResultLines(
     );
 
     lines.push(
-      "  REVIEW VEHICLE IDENTITY BEFORE RELYING ON GTSE EVIDENCE"
+      "  VERIFY VEHICLE IDENTITY BEFORE RELYING ON GTSE EVIDENCE"
     );
-  }
 
-
-  //
-  // MISMATCH
-  //
-
-  else if (
+  } else if (
     gtse.vehicle_match_status ===
     "MISMATCH"
   ) {
@@ -782,14 +1116,12 @@ function getGtseResultLines(
       "  ❌ VEHICLE MISMATCH"
     );
 
-
     lines.push(
       `  CASE VEHICLE: ` +
       `${gtse.case_vehicle?.year || ""} ` +
       `${gtse.case_vehicle?.make || ""} ` +
       `${gtse.case_vehicle?.model || ""}`
     );
-
 
     lines.push(
       `  GTSE VEHICLE: ` +
@@ -798,70 +1130,28 @@ function getGtseResultLines(
       `${gtse.gtse_vehicle?.model || ""}`
     );
 
-
-    if (
-      gtse.gtse_vehicle?.vin_last8
-    ) {
-
-      lines.push(
-        `  GTSE VIN LAST 8: ` +
-        `${gtse.gtse_vehicle.vin_last8}`
-      );
-    }
-
-
     lines.push(
       "  ❌ DO NOT USE THIS GTSE AS CASE EVIDENCE"
     );
 
-
-    if (
-      gtse.vehicle_match_reason
-    ) {
-
-      lines.push(
-        `  REASON: ${gtse.vehicle_match_reason}`
-      );
-    }
-  }
-
-
-  //
-  // UNKNOWN
-  //
-
-  else {
+  } else {
 
     lines.push(
       "  ⚠ VEHICLE MATCH UNKNOWN"
     );
 
-
-    if (
-      gtse.vehicle_match_reason
-    ) {
-
-      lines.push(
-        `  ${gtse.vehicle_match_reason}`
-      );
-    }
-
-
     lines.push(
-      "  VERIFY VEHICLE IDENTITY BEFORE USING GTSE EVIDENCE"
+      `  ${gtse.vehicle_match_reason || ""}`
     );
   }
-
 
   return lines;
 }
 
 
-//
-// ============================================================
-// UPLOAD FILE LIST
-// ============================================================
-//
+/* ============================================================
+   UPLOAD FILES
+   ============================================================ */
 
 async function uploadFiles(
   files
@@ -871,7 +1161,6 @@ async function uploadFiles(
     Number(
       caseNumber.value
     );
-
 
   if (
     !Number.isInteger(caseNo) ||
@@ -885,20 +1174,15 @@ async function uploadFiles(
     return;
   }
 
-
   if (!files.length) {
     return;
   }
 
-
   setProgress(0);
 
-
-  let processed =
-    0;
+  let processed = 0;
 
   const log = [];
-
 
   for (
     const file
@@ -915,36 +1199,28 @@ async function uploadFiles(
         log.join("\n")
       );
 
-
       const result =
         await uploadOne(
           caseNo,
           file
         );
 
-
       log.push(
         `  ✓ Attached as #${result.attachment_id}`
       );
-
-
-      //
-      // GTSE AUTO-PARSE RESULT
-      //
 
       if (
         result.gtse_parse
       ) {
 
-        const gtseLines =
+        const lines =
           getGtseResultLines(
             result.gtse_parse
           );
 
-
         for (
           const line
-          of gtseLines
+          of lines
         ) {
 
           log.push(
@@ -953,19 +1229,14 @@ async function uploadFiles(
         }
       }
 
-    }
-
-    catch (err) {
+    } catch (error) {
 
       log.push(
-        `  ✗ FAILED: ` +
-        `${err.message || err}`
+        `  ✗ FAILED: ${error.message || error}`
       );
     }
 
-
     processed++;
-
 
     setProgress(
       Math.round(
@@ -977,22 +1248,18 @@ async function uploadFiles(
       )
     );
 
-
     setStatus(
       log.join("\n")
     );
   }
 
-
   await loadAttachments();
 }
 
 
-//
-// ============================================================
-// LIST CASE ATTACHMENTS
-// ============================================================
-//
+/* ============================================================
+   LIST ATTACHMENTS
+   ============================================================ */
 
 async function loadAttachments() {
 
@@ -1000,7 +1267,6 @@ async function loadAttachments() {
     Number(
       caseNumber.value
     );
-
 
   if (
     !Number.isInteger(caseNo) ||
@@ -1013,22 +1279,18 @@ async function loadAttachments() {
     return;
   }
 
-
   attachmentsBox.innerHTML =
     '<span class="small">Loading...</span>';
-
 
   try {
 
     const response =
-      await fetch(
+      await authenticatedFetch(
         `${ATTACHMENT_API}/${caseNo}`
       );
 
-
     const data =
       await response.json();
-
 
     if (!response.ok) {
 
@@ -1038,7 +1300,6 @@ async function loadAttachments() {
       );
     }
 
-
     if (!data.length) {
 
       attachmentsBox.innerHTML =
@@ -1047,10 +1308,8 @@ async function loadAttachments() {
       return;
     }
 
-
     attachmentsBox.innerHTML =
       "";
-
 
     for (
       const item
@@ -1062,56 +1321,45 @@ async function loadAttachments() {
           "div"
         );
 
-
       row.className =
         "file-row";
-
 
       const info =
         document.createElement(
           "div"
         );
 
-
       const title =
         document.createElement(
           "div"
         );
 
-
       title.textContent =
         item.file_name;
 
-
       title.style.fontWeight =
         "700";
-
 
       const meta =
         document.createElement(
           "div"
         );
 
-
       meta.className =
         "file-meta";
-
 
       meta.textContent =
         `#${item.attachment_id} • ` +
         `${item.source_type || "OTHER"} • ` +
         `${item.evidence_type || "FILE"}`;
 
-
       info.appendChild(
         title
       );
 
-
       info.appendChild(
         meta
       );
-
 
       if (
         item.description
@@ -1122,34 +1370,27 @@ async function loadAttachments() {
             "div"
           );
 
-
         desc.className =
           "file-meta";
 
-
         desc.textContent =
           item.description;
-
 
         info.appendChild(
           desc
         );
       }
 
-
       const openBtn =
         document.createElement(
           "button"
         );
 
-
       openBtn.className =
         "open-btn";
 
-
       openBtn.textContent =
         "Open";
-
 
       openBtn.onclick =
         async () => {
@@ -1157,14 +1398,12 @@ async function loadAttachments() {
           try {
 
             const response =
-              await fetch(
+              await authenticatedFetch(
                 `${ATTACHMENT_API}/${caseNo}/${item.attachment_id}`
               );
 
-
             const data =
               await response.json();
-
 
             if (!response.ok) {
 
@@ -1174,58 +1413,48 @@ async function loadAttachments() {
               );
             }
 
-
             window.open(
               data.signed_url,
               "_blank",
               "noopener,noreferrer"
             );
 
-          }
-
-          catch (err) {
+          } catch (error) {
 
             alert(
-              err.message ||
-              err
+              error.message ||
+              error
             );
           }
         };
-
 
       row.appendChild(
         info
       );
 
-
       row.appendChild(
         openBtn
       );
-
 
       attachmentsBox.appendChild(
         row
       );
     }
 
-  }
-
-  catch (err) {
+  } catch (error) {
 
     attachmentsBox.innerHTML =
       `<span class="small">ERROR: ${String(
-        err.message ||
-        err
+        error.message ||
+        error
       )}</span>`;
   }
 }
 
 
-//
-// ============================================================
-// CLICK / DRAG / DROP
-// ============================================================
-//
+/* ============================================================
+   DRAG / DROP
+   ============================================================ */
 
 dropZone.addEventListener(
   "click",
@@ -1233,7 +1462,6 @@ dropZone.addEventListener(
     fileInput.click();
   }
 );
-
 
 fileInput.addEventListener(
   "change",
@@ -1248,16 +1476,15 @@ fileInput.addEventListener(
   }
 );
 
-
 [
   "dragenter",
   "dragover"
 ].forEach(
-  (eventName) => {
+  eventName => {
 
     dropZone.addEventListener(
       eventName,
-      (event) => {
+      event => {
 
         event.preventDefault();
 
@@ -1269,16 +1496,15 @@ fileInput.addEventListener(
   }
 );
 
-
 [
   "dragleave",
   "drop"
 ].forEach(
-  (eventName) => {
+  eventName => {
 
     dropZone.addEventListener(
       eventName,
-      (event) => {
+      event => {
 
         event.preventDefault();
 
@@ -1290,10 +1516,9 @@ fileInput.addEventListener(
   }
 );
 
-
 dropZone.addEventListener(
   "drop",
-  (event) => {
+  event => {
 
     uploadFiles(
       [
@@ -1305,12 +1530,10 @@ dropZone.addEventListener(
   }
 );
 
-
 refreshBtn.addEventListener(
   "click",
   loadAttachments
 );
-
 
 caseNumber.addEventListener(
   "change",
@@ -1318,18 +1541,11 @@ caseNumber.addEventListener(
 );
 
 
-//
-// ============================================================
-// INITIAL LOAD
-// ============================================================
-//
+/* ============================================================
+   START
+   ============================================================ */
 
-if (
-  caseNumber.value
-) {
-
-  loadAttachments();
-}
+initializeAuth();
 
 </script>
 
